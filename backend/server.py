@@ -136,12 +136,16 @@ async def get_stats():
     return await _list_content("stats")
 
 # ---------- Startup seeding ----------
+# Collections that should always match latest seed data (marketing content).
+FORCE_RESEED = {"pricing_tiers"}
+
 @app.on_event("startup")
 async def seed_content():
     for coll, items in SEED_MAP.items():
+        if coll in FORCE_RESEED:
+            await db[coll].delete_many({})
         count = await db[coll].count_documents({})
         if count == 0 and items:
-            # add uuid to each doc for consistency
             docs = [{"id": str(uuid.uuid4()), **item} for item in items]
             await db[coll].insert_many(docs)
             logging.info(f"Seeded {len(docs)} docs into '{coll}'")

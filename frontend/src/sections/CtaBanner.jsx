@@ -17,7 +17,7 @@ export default function CtaBanner() {
             Ship a paywall by lunch.
           </h2>
           <p className="mt-4 font-body text-[17px] max-w-xl">
-            Free until you make real money. No credit card. No sales call. Just a big green button.
+            Start free, we take 3%. Pay $4.99/mo when you're ready and we drop it to 1%. No credit card upfront.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button onClick={() => openLead({ source: 'cta-banner' })} className="group inline-flex items-center gap-2 px-6 py-3.5 bg-black text-white nb-border-thick nb-shadow-hover font-display font-bold text-[16px]">

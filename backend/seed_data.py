@@ -30,16 +30,16 @@ BLOG_POSTS = [
 
 PRICING_TIERS = [
     {
-        "name": "Starter", "price": "$0", "tag": "Free forever",
-        "plain": "For side projects and folks just messing around.",
-        "features": ["Up to $2,500 MTR", "All core features", "Community support", "Unlimited apps"],
+        "name": "Starter", "price": "$0", "tag": "Free + 3% of revenue",
+        "plain": "Free forever. We take 3% of what you make so we can keep the lights on.",
+        "features": ["Unlimited MTR", "All core features", "Community support", "Unlimited apps", "3% fee on tracked revenue"],
         "cta": "Start free", "highlight": False, "order": 1,
     },
     {
-        "name": "Pro", "price": "1%", "tag": "of tracked revenue",
-        "plain": "For real apps making real money. Pay only when you do.",
-        "features": ["Unlimited MTR", "Paywalls + Experiments", "All integrations", "Priority email support", "Advanced analytics"],
-        "cta": "Start Pro", "highlight": True, "order": 2,
+        "name": "Pro", "price": "$4.99", "tag": "per month + 1% of revenue",
+        "plain": "Pay a tiny monthly fee, we drop our cut to 1%. Pays for itself once you cross ~$250/mo.",
+        "features": ["Everything in Starter", "Only 1% fee (save 2%)", "Paywalls + Experiments", "All 80+ integrations", "Priority email support", "Advanced analytics"],
+        "cta": "Subscribe $4.99/mo", "highlight": True, "order": 2,
     },
     {
         "name": "Enterprise", "price": "Let's chat", "tag": "Custom",

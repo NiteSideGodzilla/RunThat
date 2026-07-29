@@ -18,13 +18,19 @@ export default function Pricing() {
   }, []);
 
   const onTierClick = (t) => {
-    const isEnterprise = t.name.toLowerCase() === 'enterprise';
+    const key = t.name.toLowerCase();
+    const isEnterprise = key === 'enterprise';
+    const isPro = key === 'pro';
     openLead({
-      source: `pricing-${t.name.toLowerCase()}`,
-      plan: t.name.toLowerCase(),
+      source: `pricing-${key}`,
+      plan: key,
       variant: isEnterprise ? 'contact' : 'lead',
-      title: isEnterprise ? "Let's chat" : `Start ${t.name}`,
-      subtitle: isEnterprise ? 'Tell us about your app. We reply within a day.' : 'Drop your email and we\u2019ll set you up.',
+      title: isEnterprise ? "Let's chat" : isPro ? 'Subscribe to Pro' : `Start ${t.name}`,
+      subtitle: isEnterprise
+        ? 'Tell us about your app. We reply within a day.'
+        : isPro
+          ? "You'll be charged $4.99/mo. We'll drop your fee from 3% to 1%. Cancel anytime."
+          : 'Drop your email and we\u2019ll set you up.',
     });
   };
 
@@ -36,10 +42,10 @@ export default function Pricing() {
           <span className="font-mono text-[12px] uppercase tracking-wider">Pricing so simple your accountant naps</span>
         </span>
         <h1 className="font-display text-5xl md:text-7xl font-extrabold mt-6 leading-[0.95] max-w-4xl">
-          You only pay when <span className="bg-[#C6FF3D] px-2">you get paid</span>.
+          Pay only when <span className="bg-[#C6FF3D] px-2">you get paid</span>.
         </h1>
         <p className="mt-5 font-body text-[17px] text-black/75 max-w-2xl">
-          Free until you make $2,500/month. Then a tiny slice of the revenue. That's it. No seats. No SDK fees. No weird gotchas.
+          Start free with a small 3% fee on revenue you actually collect. Upgrade to Pro for $4.99/mo and we drop that fee to 1%. Simple.
         </p>
       </section>
 
@@ -83,7 +89,7 @@ export default function Pricing() {
           </div>
         )}
         <p className="mt-6 font-mono text-[12px] text-black/60">
-          * MTR = Monthly Tracked Revenue. Only counts subscriptions you actually collect on.
+          * MTR = Monthly Tracked Revenue. Only counts subscriptions you actually collect on. Pro subscription billed monthly, cancel anytime.
         </p>
       </section>
 
@@ -101,6 +107,8 @@ export default function Pricing() {
             </thead>
             <tbody>
               {[
+                ['Monthly fee', 'Free', '$4.99', 'Custom'],
+                ['Fee on tracked revenue', '3%', '1%', 'Volume-based'],
                 ['Core SDK + Webhooks', true, true, true],
                 ['Paywalls (Templates)', true, true, true],
                 ['A/B Experiments', false, true, true],

@@ -41,7 +41,7 @@ export default function Hero() {
             <PlayCircle className="w-5 h-5" />
             Watch the 90-sec demo
           </button>
-          <span className="font-mono text-[12px] text-black/60">No card. Free until you make $2.5K/mo.</span>
+          <span className="font-mono text-[12px] text-black/60">Free plan. Or $4.99/mo to drop fees to 1%.</span>
         </div>
 
         {/* dashboard mock */}
