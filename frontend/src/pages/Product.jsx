@@ -5,6 +5,7 @@ import BigFeatures from '../sections/BigFeatures';
 import FeatureGrid from '../sections/FeatureGrid';
 import CtaBanner from '../sections/CtaBanner';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../components/ui/tabs';
+import { useLead } from '../components/LeadProvider';
 
 const platforms = [
   { name: 'iOS', code: `import RunThat\n\nRunThat.configure(apiKey: "rt_live_...")\nRunThat.showPaywall(id: "pro")` },
@@ -15,6 +16,7 @@ const platforms = [
 ];
 
 export default function Product() {
+  const { openLead } = useLead();
   return (
     <main>
       {/* Hero */}
@@ -27,7 +29,7 @@ export default function Product() {
           RunThat is your subscription backend, paywall builder, and analytics tool — all in one. Wire it up once, ship anywhere.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <button className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#C6FF3D] nb-border-thick nb-shadow-hover font-display font-bold">
+          <button onClick={() => openLead({ source: 'product-hero' })} className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#C6FF3D] nb-border-thick nb-shadow-hover font-display font-bold">
             Start free <ArrowRight className="w-4 h-4" />
           </button>
           <Link to="/pricing" className="px-5 py-3.5 bg-white nb-border-thick nb-shadow-hover font-display font-semibold">

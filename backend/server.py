@@ -1,83 +1,161 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
 import uuid
-from datetime import datetime, timezone
+from pathlib import Path
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional, Literal
+from datetime import datetime
 
+from seed_data import SEED_MAP
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
+app = FastAPI(title="RunThat API")
 api_router = APIRouter(prefix="/api")
 
+# ---------- Models ----------
+class LeadCreate(BaseModel):
+    email: EmailStr
+    plan: Literal['starter', 'pro', 'enterprise', 'unknown'] = 'unknown'
+    source: str = 'unknown'
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+class Lead(LeadCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class NewsletterCreate(BaseModel):
+    email: EmailStr
 
-# Add your routes to the router instead of directly to app
+class Newsletter(NewsletterCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class ContactCreate(BaseModel):
+    name: str
+    email: EmailStr
+    company: Optional[str] = None
+    message: Optional[str] = None
+
+class Contact(ContactCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+# Basic content response models (permissive)
+class ContentItem(BaseModel):
+    class Config:
+        extra = "allow"
+
+# ---------- Root ----------
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "RunThat API is up", "version": "1.0"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+@api_router.get("/health")
+async def health():
+    try:
+        await db.command("ping")
+        return {"status": "ok", "db": "connected"}
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+# ---------- Lead capture ----------
+@api_router.post("/leads", response_model=Lead)
+async def create_lead(payload: LeadCreate):
+    lead = Lead(**payload.dict())
+    await db.leads.insert_one(lead.dict())
+    return lead
 
-# Include the router in the main app
+@api_router.get("/leads", response_model=List[Lead])
+async def list_leads(limit: int = 100):
+    docs = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return docs
+
+# ---------- Newsletter ----------
+@api_router.post("/newsletter", response_model=Newsletter)
+async def subscribe_newsletter(payload: NewsletterCreate):
+    existing = await db.newsletter_subs.find_one({"email": payload.email}, {"_id": 0})
+    if existing:
+        return Newsletter(**existing)
+    sub = Newsletter(**payload.dict())
+    await db.newsletter_subs.insert_one(sub.dict())
+    return sub
+
+@api_router.get("/newsletter", response_model=List[Newsletter])
+async def list_newsletter(limit: int = 100):
+    docs = await db.newsletter_subs.find({}, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return docs
+
+# ---------- Contact ----------
+@api_router.post("/contact", response_model=Contact)
+async def create_contact(payload: ContactCreate):
+    contact = Contact(**payload.dict())
+    await db.contacts.insert_one(contact.dict())
+    return contact
+
+@api_router.get("/contact", response_model=List[Contact])
+async def list_contacts(limit: int = 100):
+    docs = await db.contacts.find({}, {"_id": 0}).sort("created_at", -1).to_list(limit)
+    return docs
+
+# ---------- Content endpoints ----------
+async def _list_content(collection: str):
+    docs = await db[collection].find({}, {"_id": 0}).sort("order", 1).to_list(200)
+    return docs
+
+@api_router.get("/testimonials")
+async def get_testimonials():
+    return await _list_content("testimonials")
+
+@api_router.get("/case-studies")
+async def get_case_studies():
+    return await _list_content("case_studies")
+
+@api_router.get("/blog-posts")
+async def get_blog_posts():
+    return await _list_content("blog_posts")
+
+@api_router.get("/pricing")
+async def get_pricing():
+    return await _list_content("pricing_tiers")
+
+@api_router.get("/faqs")
+async def get_faqs():
+    return await _list_content("faqs")
+
+@api_router.get("/stats")
+async def get_stats():
+    return await _list_content("stats")
+
+# ---------- Startup seeding ----------
+@app.on_event("startup")
+async def seed_content():
+    for coll, items in SEED_MAP.items():
+        count = await db[coll].count_documents({})
+        if count == 0 and items:
+            # add uuid to each doc for consistency
+            docs = [{"id": str(uuid.uuid4()), **item} for item in items]
+            await db[coll].insert_many(docs)
+            logging.info(f"Seeded {len(docs)} docs into '{coll}'")
+
 app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

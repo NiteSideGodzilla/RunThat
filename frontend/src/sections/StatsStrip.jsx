@@ -1,7 +1,14 @@
-import React from 'react';
-import { stats } from '../mock';
+import React, { useEffect, useState } from 'react';
+import { stats as fallbackStats } from '../mock';
+import { fetchStats } from '../api';
 
 export default function StatsStrip() {
+  const [stats, setStats] = useState(fallbackStats);
+
+  useEffect(() => {
+    fetchStats().then((d) => { if (d?.length) setStats(d); }).catch(() => {});
+  }, []);
+
   return (
     <section className="max-w-7xl mx-auto px-5 lg:px-8 py-16">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X, Rocket } from 'lucide-react';
 import { navLinks, brand } from '../mock';
+import { useLead } from './LeadProvider';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { openLead } = useLead();
 
   return (
     <header className="sticky top-0 z-50 bg-[#F5F0E6]/85 backdrop-blur border-b-2 border-black">
@@ -34,7 +36,7 @@ export default function Navbar() {
           <button className="px-4 py-2 font-body font-medium text-[14px] text-black/80 hover:text-black link-sweep">
             Sign in
           </button>
-          <button className="px-4 py-2 font-body font-semibold text-[14px] bg-black text-white nb-border nb-shadow-hover">
+          <button onClick={() => openLead({ source: 'navbar', plan: 'unknown' })} className="px-4 py-2 font-body font-semibold text-[14px] bg-black text-white nb-border nb-shadow-hover">
             Start free
           </button>
         </div>
@@ -54,7 +56,7 @@ export default function Navbar() {
             ))}
             <div className="flex gap-3 pt-3">
               <button className="flex-1 px-4 py-2 nb-border bg-white nb-shadow-sm font-medium">Sign in</button>
-              <button className="flex-1 px-4 py-2 nb-border bg-black text-white nb-shadow-sm font-semibold">Start free</button>
+              <button onClick={() => { setOpen(false); openLead({ source: 'navbar-mobile' }); }} className="flex-1 px-4 py-2 nb-border bg-black text-white nb-shadow-sm font-semibold">Start free</button>
             </div>
           </div>
         </div>

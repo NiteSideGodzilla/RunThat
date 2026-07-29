@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { caseStudies } from '../mock';
+import { caseStudies as fallback } from '../mock';
+import { fetchCaseStudies } from '../api';
 
 const colorMap = {
   lime: 'bg-[#C6FF3D]',
@@ -10,6 +11,12 @@ const colorMap = {
 };
 
 export default function CaseStudyGrid() {
+  const [items, setItems] = useState(fallback);
+
+  useEffect(() => {
+    fetchCaseStudies().then((d) => { if (d?.length) setItems(d); }).catch(() => {});
+  }, []);
+
   return (
     <section className="max-w-7xl mx-auto px-5 lg:px-8 py-24">
       <div className="flex items-end justify-between flex-wrap gap-4 mb-10">
@@ -23,10 +30,10 @@ export default function CaseStudyGrid() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-5">
-        {caseStudies.map((c) => (
+        {items.map((c) => (
           <article key={c.company} className="bg-white nb-border-thick nb-shadow-hover p-6 flex flex-col">
             <span className="font-mono text-[11px] uppercase tracking-widest text-black/60">{c.company}</span>
-            <div className={`mt-4 ${colorMap[c.color]} nb-border p-4 inline-block self-start`}>
+            <div className={`mt-4 ${colorMap[c.color] || 'bg-[#C6FF3D]'} nb-border p-4 inline-block self-start`}>
               <p className="font-display text-4xl font-extrabold leading-none">{c.metric}</p>
               <p className="font-mono text-[11px] uppercase mt-1">{c.label}</p>
             </div>

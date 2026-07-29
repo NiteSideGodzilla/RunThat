@@ -1,7 +1,9 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useLead } from '../components/LeadProvider';
 
 export default function CtaBanner() {
+  const { openLead } = useLead();
   return (
     <section className="max-w-7xl mx-auto px-5 lg:px-8 py-16">
       <div className="relative bg-[#C6FF3D] nb-border-thick nb-shadow-lg p-8 md:p-16 overflow-hidden">
@@ -18,11 +20,11 @@ export default function CtaBanner() {
             Free until you make real money. No credit card. No sales call. Just a big green button.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button className="group inline-flex items-center gap-2 px-6 py-3.5 bg-black text-white nb-border-thick nb-shadow-hover font-display font-bold text-[16px]">
+            <button onClick={() => openLead({ source: 'cta-banner' })} className="group inline-flex items-center gap-2 px-6 py-3.5 bg-black text-white nb-border-thick nb-shadow-hover font-display font-bold text-[16px]">
               Start free
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
-            <button className="px-5 py-3.5 bg-white nb-border-thick nb-shadow-hover font-body font-semibold text-[15px]">
+            <button onClick={() => openLead({ source: 'cta-banner', variant: 'contact', title: 'Talk to a human' })} className="px-5 py-3.5 bg-white nb-border-thick nb-shadow-hover font-body font-semibold text-[15px]">
               Talk to a human
             </button>
           </div>

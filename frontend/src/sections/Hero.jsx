@@ -1,8 +1,10 @@
 import React from 'react';
 import { ArrowRight, Sparkles, PlayCircle } from 'lucide-react';
 import { brand } from '../mock';
+import { useLead } from '../components/LeadProvider';
 
 export default function Hero() {
+  const { openLead } = useLead();
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 bg-grid opacity-70 pointer-events-none" />
@@ -31,7 +33,7 @@ export default function Hero() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <button className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#C6FF3D] nb-border-thick nb-shadow-hover font-display font-bold text-[16px]">
+          <button onClick={() => openLead({ source: 'hero', plan: 'starter' })} className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#C6FF3D] nb-border-thick nb-shadow-hover font-display font-bold text-[16px]">
             Start free
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>

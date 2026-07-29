@@ -101,3 +101,148 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: |
+  RunThat — a friendlier, better-UX clone of RevenueCat. Frontend done with mocked data. Now wire up backend for
+  lead capture (start-free), newsletter subscribe, contact/talk-to-sales, and dynamic content endpoints
+  (testimonials, case studies, blog posts, pricing tiers, FAQs, stats) with startup seeding.
+
+backend:
+  - task: "Root + health check endpoints"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "GET /api/ returns hello. GET /api/health pings mongo."
+      - working: true
+        agent: "testing"
+        comment: "✓ VERIFIED: GET /api/ returns {message: 'RunThat API is up', version: '1.0'}. GET /api/health returns {status: 'ok', db: 'connected'}. Both endpoints working correctly."
+
+  - task: "Lead capture endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/leads with {email, plan, source}. Validates email. Stores in mongo leads collection. GET /api/leads lists."
+      - working: true
+        agent: "testing"
+        comment: "✓ VERIFIED: POST /api/leads creates lead with id and created_at. GET /api/leads returns array with created lead. Email validation working (422 for invalid email). No _id leak confirmed."
+
+  - task: "Newsletter subscribe endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/newsletter with {email}. Idempotent — returns existing if same email already subscribed."
+      - working: true
+        agent: "testing"
+        comment: "✓ VERIFIED: POST /api/newsletter is idempotent - same email returns same id on multiple calls. GET /api/newsletter returns subscriber list. No _id leak confirmed."
+
+  - task: "Contact form endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "POST /api/contact with {name, email, company?, message?}. Stores in contacts collection."
+      - working: true
+        agent: "testing"
+        comment: "✓ VERIFIED: POST /api/contact creates contact with all fields (name, email, company, message) and returns id and created_at. No _id leak confirmed."
+
+  - task: "Content GET endpoints with startup seeding"
+    implemented: true
+    working: true
+    file: "backend/server.py, backend/seed_data.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: |
+          Six read endpoints: /api/testimonials (6), /api/case-studies (6), /api/blog-posts (6),
+          /api/pricing (3), /api/faqs (6), /api/stats (4). On startup, empty collections are auto-seeded
+          from seed_data.py. Verified seed logs on boot. All docs strip _id and sort by 'order' ascending.
+      - working: true
+        agent: "testing"
+        comment: "✓ VERIFIED: All 6 content endpoints return correct counts - testimonials(6), case-studies(6), blog-posts(6), pricing(3), faqs(6), stats(4). All sorted by 'order' ascending. No _id leaks in any response."
+
+frontend:
+  - task: "Frontend integration with backend"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/api.js and all pages/sections"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Wired forms and content-fetching sections. Not testing frontend automatically without user permission."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 2
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: |
+      Backend just built. Please test all /api endpoints:
+      1. GET /api/ and /api/health respond OK.
+      2. POST /api/leads with a valid payload; verify returned shape and that it appears in GET /api/leads.
+      3. POST /api/newsletter twice with same email — should be idempotent (same id both times).
+      4. POST /api/contact with valid payload.
+      5. Email validation — POST with invalid email should return 422.
+      6. All six content GET endpoints must return non-empty arrays and be sorted by 'order' ascending.
+      Backend URL: use REACT_APP_BACKEND_URL from frontend/.env — external ingress routes /api/* to backend.
+  - agent: "testing"
+    message: |
+      ✓ ALL BACKEND TESTS PASSED (14/14)
+      
+      Comprehensive testing completed against https://billing-made-simple.preview.emergentagent.com/api
+      
+      Results:
+      1. ✓ Root endpoint (GET /api/) - Returns message and version
+      2. ✓ Health check (GET /api/health) - DB connection verified
+      3. ✓ Lead capture (POST /api/leads) - Creates leads with validation
+      4. ✓ Lead listing (GET /api/leads) - Returns created leads
+      5. ✓ Email validation - Returns 422 for invalid emails
+      6. ✓ Newsletter subscription (POST /api/newsletter) - Idempotency confirmed
+      7. ✓ Newsletter listing (GET /api/newsletter) - Returns subscribers
+      8. ✓ Contact form (POST /api/contact) - Creates contacts
+      9. ✓ Testimonials (GET /api/testimonials) - 6 items, sorted by order
+      10. ✓ Case studies (GET /api/case-studies) - 6 items, sorted by order
+      11. ✓ Blog posts (GET /api/blog-posts) - 6 items, sorted by order
+      12. ✓ Pricing tiers (GET /api/pricing) - 3 items, sorted by order
+      13. ✓ FAQs (GET /api/faqs) - 6 items, sorted by order
+      14. ✓ Stats (GET /api/stats) - 4 items, sorted by order
+      
+      No _id (Mongo ObjectId) leaks detected in any response.
+      All endpoints working as expected.
